@@ -8,6 +8,12 @@ const ITERATIONS = 310000;
 function json(data: unknown, status = 200, headers: HeadersInit = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers } });
 }
+function jsonWithCookies(data: unknown, status: number, cookies: string[]) {
+  const response = json(data, status);
+  const headers = new Headers(response.headers);
+  for (const value of cookies) headers.append("Set-Cookie", value);
+  return new Response(response.body, { status, headers });
+}
 function cookie(request: Request, name: string): string | null {
   const raw = request.headers.get("Cookie") || "";
   const part = raw.split(";").map(v => v.trim()).find(v => v.startsWith(name + "="));
@@ -102,7 +108,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       const stored = await env.DB.prepare("SELECT csrf_token_hash FROM sessions WHERE token_hash=?").bind(await digest(sessionToken)).first<{csrf_token_hash:string}>();
       if (!stored || stored.csrf_token_hash !== await digest(csrf)) return json({ error: "Your session could not be verified." }, 403);
       await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(sessionToken)).run();
-      return json({ success: true }, 200, { "Set-Cookie": [cookieHeader(SESSION_COOKIE, "", 0, true), cookieHeader(CSRF_COOKIE, "", 0, false)].join(", ") });
+      return jsonWithCookies({ success: true }, 200, [cookieHeader(SESSION_COOKIE, "", 0, true), cookieHeader(CSRF_COOKIE, "", 0, false)]);
     }
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
