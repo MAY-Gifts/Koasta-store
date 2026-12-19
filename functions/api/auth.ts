@@ -126,8 +126,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       const user = await env.DB.prepare("SELECT id,full_name,email,role,email_verified_at,is_active FROM users WHERE id=?").bind(id).first<User>();
       if (!user) return json({ error: "Your account could not be created. Please try again." }, 500);
       const session = await createSession(env.DB, user, request);
-      return json({ success: true, user: userView(user), message: "Your account is ready. Email verification will be enabled when the store email service is configured." }, 201,
-        { "Set-Cookie": [cookieHeader(SESSION_COOKIE, session.session, SESSION_SECONDS, true), cookieHeader(CSRF_COOKIE, session.csrf, SESSION_SECONDS, false)].join(", ") });
+      return jsonWithCookies({ success: true, user: userView(user), message: "Your account is ready. Email verification will be enabled when the store email service is configured." }, 201,
+        [cookieHeader(SESSION_COOKIE, session.session, SESSION_SECONDS, true), cookieHeader(CSRF_COOKIE, session.csrf, SESSION_SECONDS, false)]);
     }
     if (password.length > 128) return json({ error: "Invalid email or password." }, 401);
     const userRow = await env.DB.prepare("SELECT id,full_name,email,role,email_verified_at,is_active,password_hash FROM users WHERE email=?").bind(email)
@@ -135,8 +135,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const valid = !!userRow && userRow.is_active === 1 && await verifyPassword(password, userRow.password_hash);
     if (!valid || !userRow) return json({ error: "Invalid email or password." }, 401);
     const session = await createSession(env.DB, userRow, request);
-    return json({ success: true, user: userView(userRow) }, 200,
-      { "Set-Cookie": [cookieHeader(SESSION_COOKIE, session.session, SESSION_SECONDS, true), cookieHeader(CSRF_COOKIE, session.csrf, SESSION_SECONDS, false)].join(", ") });
+    return jsonWithCookies({ success: true, user: userView(userRow) }, 200,
+      [cookieHeader(SESSION_COOKIE, session.session, SESSION_SECONDS, true), cookieHeader(CSRF_COOKIE, session.csrf, SESSION_SECONDS, false)]);
   } catch (error) {
     return json({ error: "Account service is temporarily unavailable. Please try again shortly." }, 503);
   }
