@@ -1,25 +1,44 @@
 # KOASTA Store
 
-The official app marketplace for KOASTA Technologies.
+The official digital marketplace for applications and experiences created by KOASTA Technologies.
+
+## Product experience
+- **Storefront:** branded homepage, animated hero artwork, featured products, promotional banners and category discovery.
+- **Apps:** searchable application catalogue with category filters and product summaries.
+- **Games:** dedicated coming-soon destination.
+- **My account:** account and personal-download-library entry point.
+- **Admin console:** publishing workspace preview for products, banners, releases and store settings.
+
+The current catalogue includes PrimeMeet and VineLink as web applications. Their existing production URLs are preserved.
 
 ## Architecture
-- Cloudflare Pages + Pages Functions
-- Cloudflare D1 catalogue database
-- GitHub Releases for signed APK distribution
-- No Supabase and no Cloudflare R2
+- Cloudflare Pages for the website and Pages Functions.
+- Cloudflare D1 for catalogue, accounts, roles, releases and download audit metadata.
+- GitHub Releases as the initial binary distribution source; only verified release assets should be exposed.
+- No Supabase and no Cloudflare R2.
 
-The catalogue includes PrimeMeet and VineLink as web apps using their known production URLs. Android download links are intentionally absent until real signed APKs are published.
+## Implementation status
+The public storefront, client-side routes, responsive layouts and admin/account interface previews are committed. Account registration, sign-in, administrator authorization, product publishing, file uploads and protected downloads are not active yet. They require server-side identity, D1 schema, secret configuration and a secure release-download flow.
 
-## Deploy
-1. Import this repository into Cloudflare Pages.
-2. Leave the build command blank; set build output directory to `public`.
+Do not deploy a public admin publishing endpoint without authentication and role checks. Do not store passwords in plaintext, expose GitHub tokens in browser code, or commit application signing keys.
+
+## Cloudflare Pages setup
+1. Connect this repository to Cloudflare Pages.
+2. Leave the build command blank and set the build output directory to `public`.
 3. Create a D1 database named `koasta-store-db`.
-4. Replace the placeholder database ID in `wrangler.toml`.
-5. Apply the migration: `npx wrangler d1 migrations apply koasta-store-db --remote`.
-6. Ensure the Pages Functions D1 binding is named `DB` and points to this database.
-7. Deploy and test `/api/health` and `/api/apps`.
+4. Set the Pages Functions D1 binding name to `DB` and attach the database.
+5. Replace the placeholder `database_id` in `wrangler.toml` with the real D1 ID.
+6. Apply the SQL migrations and deploy.
+7. Verify `/api/health` and `/api/apps`.
 
-## APK publishing
-Publish signed APKs as assets in the corresponding app repository's GitHub Releases. Only expose verified `browser_download_url` values. Never commit signing keys or GitHub tokens. A future release-sync endpoint should run server-side with a GitHub token stored as a Pages secret.
+## Planned secure backend
+- Password-based accounts with strong password hashing, verified email flow, secure HttpOnly session cookies and CSRF protections.
+- Server-side role checks for store administrators.
+- Admin publishing workflow with draft, preview and publish states.
+- Product media metadata and verified release asset references.
+- Authenticated download endpoint with download audit events.
+- GitHub Releases integration using a server-side token stored as a Pages secret.
+- Later: release notifications, version history and update prompts.
 
-Protect admin routes with Cloudflare Access. Validate approved repositories, release tags, APK asset type, file size and SHA-256 before publication.
+## Release distribution
+Publish signed application packages as assets in the corresponding app repository's GitHub Releases. Validate repository allowlists, release tags, asset names and types, file sizes and SHA-256 checksums before making downloads available. The public website must never contain GitHub credentials or private signing material.
