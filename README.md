@@ -18,7 +18,7 @@ The current catalogue includes PrimeMeet and VineLink as web applications. Their
 - No Supabase and no Cloudflare R2.
 
 ## Implementation status
-The public storefront, client-side routes, responsive layouts and admin/account interface previews are committed. Account registration, sign-in, administrator authorization, product publishing, file uploads and protected downloads are not active yet. They require server-side identity, D1 schema, secret configuration and a secure release-download flow.
+The public storefront, client-side routes, responsive layouts and admin/account interface previews are committed. A D1-backed registration/sign-in endpoint is now implemented on the `feature/secure-authentication` branch, including PBKDF2 password hashing, hashed session tokens, secure HttpOnly session cookies, CSRF verification for logout and authentication rate limiting. It is not live until the D1 binding is configured and migrations are applied. Email verification and password recovery still require an email delivery provider. Administrator authorization, product publishing, file uploads and protected downloads remain to be implemented.
 
 Do not deploy a public admin publishing endpoint without authentication and role checks. Do not store passwords in plaintext, expose GitHub tokens in browser code, or commit application signing keys.
 
@@ -32,7 +32,8 @@ Do not deploy a public admin publishing endpoint without authentication and role
 7. Verify `/api/health` and `/api/apps`.
 
 ## Planned secure backend
-- Password-based accounts with strong password hashing, verified email flow, secure HttpOnly session cookies and CSRF protections.
+- Password-based accounts using PBKDF2-SHA-256 password hashing, secure HttpOnly session cookies, CSRF verification and authentication rate limits (implemented on the feature branch).
+- Email verification and password recovery after an email delivery provider is configured.
 - Server-side role checks for store administrators.
 - Admin publishing workflow with draft, preview and publish states.
 - Product media metadata and verified release asset references.
