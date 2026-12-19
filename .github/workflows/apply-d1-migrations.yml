@@ -2,6 +2,12 @@ name: Apply KOASTA Store D1 migrations
 
 on:
   workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Branch containing the verified D1 configuration and migrations"
+        required: true
+        default: "feature/secure-authentication"
+        type: string
 
 permissions:
   contents: read
@@ -10,8 +16,10 @@ jobs:
   migrate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out selected branch
+      - name: Check out migration branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
