@@ -6,7 +6,7 @@ on:
       target_branch:
         description: "Branch containing the verified D1 configuration and migrations"
         required: true
-        default: "feature/secure-authentication"
+        default: "main"
         type: string
 
 permissions:
