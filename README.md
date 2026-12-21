@@ -18,7 +18,7 @@ The current catalogue includes PrimeMeet and VineLink as web applications. Their
 - No Supabase and no Cloudflare R2.
 
 ## Implementation status
-The public storefront, client-side routes, responsive layouts and admin/account interface previews are committed. A D1-backed registration/sign-in endpoint is now implemented on the `feature/secure-authentication` branch, including PBKDF2 password hashing, hashed session tokens, secure HttpOnly session cookies, CSRF verification for logout and authentication rate limiting. It is not live until the D1 binding is configured and migrations are applied. Email verification and password recovery still require an email delivery provider. Administrator authorization, product publishing, file uploads and protected downloads remain to be implemented.
+The public storefront, client-side routes, responsive layouts and admin/account interface previews are committed. A D1-backed customer registration/sign-in endpoint is integrated into `main`, including PBKDF2 password hashing, hashed session tokens, secure HttpOnly session cookies, CSRF verification for logout and authentication rate limiting. The D1 identity/security migration has been successfully applied to the remote database. Email verification and password recovery still require an email delivery provider. Server-side administrator authorization, product publishing, file uploads and protected downloads remain to be implemented.
 
 Do not deploy a public admin publishing endpoint without authentication and role checks. Do not store passwords in plaintext, expose GitHub tokens in browser code, or commit application signing keys.
 
@@ -27,7 +27,7 @@ Do not deploy a public admin publishing endpoint without authentication and role
 2. Leave the build command blank and set the build output directory to `public`.
 3. Create a D1 database named `koasta-store-db`.
 4. Set the Pages Functions D1 binding name to `DB` and attach the database.
-5. Replace the placeholder `database_id` in `wrangler.toml` with the real D1 ID.
+5. Confirm the configured D1 database ID and `DB` binding are also attached to the production Pages environment.
 6. Apply the SQL migrations and deploy.
 7. Verify `/api/health` and `/api/apps`.
 
